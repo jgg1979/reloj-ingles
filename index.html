@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What time is it?</title>
+<meta name="claude:search" content="Juego para niños para practicar la hora en inglés. Aparece un reloj de agujas o digital y una frase de rutina diaria como I wake up at… y hay que elegir la hora correcta en inglés, o mover las agujas del reloj. Colores alegres de reloj de clase, con niveles, puntos y voz en inglés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: alegre, claro, para una niña de 9 años; frases grandes y botones gordos
+   IDEA: el reloj de pared de la clase y una ficha de rutina diaria
+   PICTURE: un reloj de agujas grande con aro rojo junto a un reloj digital amarillo
+   COLOUR and TYPE: azul profundo de fondo de pizarra, rojo tomate del aro, amarillo sol; Fredoka
+   LAYOUT: título pequeño, la ficha con la frase, los relojes y las respuestas en una sola columna */
+:root{color-scheme:light dark;--bg:light-dark(#eaf3ff,#0f1b33);--card:light-dark(#ffffff,#18284a);--ink:light-dark(#12224a,#eef3ff);--soft:light-dark(#5a6a8f,#a9b6d6);--red:#e8473b;--yel:#ffc928;--blue:light-dark(#2453c7,#7aa2ff);--ok:#1f9d55;--line:light-dark(#d6e2f5,#2a3d66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:760px;margin:0 auto;padding:18px 16px 6px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:34px;line-height:1.05;font-weight:700}
+h1 span{color:var(--red)}
+.score{display:flex;gap:8px;font-weight:600}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.bar{max-width:760px;margin:0 auto;padding:6px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:4px;gap:4px}
+.seg button{background:none;color:var(--ink);padding:0 14px;font-weight:500;border-radius:13px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+</style>
+<header class="top">
+  <h1>What <span>time</span> is it?</h1>
+  <div class="score"><span class="pill" id="pts">Puntos: 0</span><span class="pill" id="streak">Racha: 0</span><button class="pill" id="reset" style="color:var(--red);font-weight:600;min-height:40px">Reiniciar</button></div>
+</header>
+<nav class="bar">
+  <div class="seg" id="modes">
+    <button data-m="read" aria-pressed="true">Leer la hora</button>
+    <button data-m="set" aria-pressed="false">Poner la hora</button>
+  </div>
+  <div class="seg" id="levels">
+    <button data-l="1" aria-pressed="true">Nivel 1</button>
+    <button data-l="2" aria-pressed="false">Nivel 2</button>
+    <button data-l="3" aria-pressed="false">Nivel 3</button>
+  </div>
+</nav>
+
+<style>
+.card{max-width:760px;margin:10px auto 24px;padding:0 16px}
+.sheet{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(16px,4vw,30px);box-shadow:0 10px 0 var(--line)}
+.lvl{color:var(--soft);font-size:14px;margin:0 0 8px}
+.sent{font-size:clamp(24px,5.4vw,36px);line-height:1.15;font-weight:600;margin:0;text-wrap:balance}
+.blank{display:inline-block;min-width:4.5em;border-bottom:4px dashed var(--red);color:var(--red)}
+.es{color:var(--soft);margin:4px 0 0;font-size:16px}
+.clocks{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:center;margin:18px 0}
+.ana{width:100%;max-width:300px;justify-self:center;aspect-ratio:1}
+.dig{background:#1b1b22;border-radius:22px;padding:18px 12px;text-align:center;border:6px solid var(--yel);box-shadow:inset 0 -6px 0 #000}
+.dig b{display:block;font:700 clamp(40px,9vw,64px)/1 "Courier New",monospace;color:#ffd84d;letter-spacing:2px;white-space:nowrap}
+.dig small{color:#ffd84d;opacity:.8;font-size:15px}
+.hid{position:relative}
+.hid::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 80px Fredoka;color:var(--blue);background:light-dark(#eef4ffee,#18284aee);border-radius:22px}
+.ana.hid::after{border-radius:50%}
+@media(max-width:600px){.clocks{grid-template-columns:1fr}.ana{max-width:250px}}
+</style>
+<main class="card">
+<section class="sheet">
+  <p class="lvl" id="lvlTxt"></p>
+  <p class="sent" id="sent"></p>
+  <p class="es" id="es"></p>
+  <div class="clocks">
+    <div class="ana" id="anaBox">
+      <svg viewBox="0 0 200 200" id="ana" role="img" aria-label="Reloj de agujas"></svg>
+    </div>
+    <div class="dig" id="digBox"><b id="digT">7:00</b><small id="digP">a.m.</small></div>
+  </div>
+
+<style>
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:light-dark(#eef4ff,#22365f);color:var(--ink);font-size:20px;font-weight:500;padding:12px;border:3px solid transparent;min-height:64px;transition:transform .15s}
+.opt:hover{transform:translateY(-2px)}
+.opt.ok{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--red);opacity:.6}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctl div{background:light-dark(#eef4ff,#22365f);border-radius:18px;padding:10px;text-align:center}
+.ctl p{margin:0 0 6px;font-weight:600}
+.ctl button{background:var(--blue);color:#fff;font-size:22px;font-weight:700;width:64px}
+.ctl button+button{margin-left:8px}
+.fb{min-height:30px;font-size:20px;font-weight:600;margin:14px 0 4px}
+.fb.good{color:var(--ok)}.fb.wrong{color:var(--red)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.go{background:var(--red);color:#fff;font-weight:600;padding:0 22px;font-size:19px}
+.ear{background:var(--yel);color:#3a2a00;font-weight:600;padding:0 18px}
+.help{color:var(--soft);font-size:14px;margin:18px 0 0}
+[hidden]{display:none!important}
+</style>
+  <div class="opts" id="opts"></div>
+  <div class="ctl" id="ctl" hidden>
+    <div><p>Hora (aguja corta)</p><button id="hm" aria-label="Hora menos">−</button><button id="hp" aria-label="Hora más">+</button></div>
+    <div><p>Minutos (aguja larga)</p><button id="mm" aria-label="Minutos menos">−</button><button id="mp" aria-label="Minutos más">+</button></div>
+  </div>
+  <p class="fb" id="fb" aria-live="polite"></p>
+  <div class="acts">
+    <button class="go" id="check" hidden>Comprobar</button>
+    <button class="go" id="next">Siguiente</button>
+    <button class="ear" id="say">Escuchar en inglés</button>
+  </div>
+  <p class="help">Recuerda: <b>past</b> = y (minutos después de la hora) · <b>to</b> = menos (minutos que faltan) · <b>quarter</b> = cuarto · <b>half</b> = media · <b>o'clock</b> = en punto</p>
+</section>
+</main>
+
+<script>
+{
+const NUM=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+const MW={5:'five',10:'ten',15:'quarter',20:'twenty',25:'twenty-five',30:'half'};
+const ACT=[
+ ['I wake up','Me levanto',6,8],['I have breakfast','Desayuno',7,8],['I go to school','Voy al colegio',8,9],
+ ['I have a break','Tengo el recreo',10,11],['I have lunch','Como',13,14],['I go home','Vuelvo a casa',16,17],
+ ['I do my homework','Hago los deberes',17,18],['I play with my friends','Juego con mis amigos',17,19],
+ ['I watch TV','Veo la tele',18,19],['I have a shower','Me ducho',19,20],['I have dinner','Ceno',20,21],
+ ['I brush my teeth','Me lavo los dientes',21,21],['I read a book','Leo un libro',21,21],['I go to bed','Me voy a la cama',21,22],
+ ['On Saturday I go swimming','El sábado voy a nadar',10,12],['On Sunday I visit my grandparents','El domingo visito a mis abuelos',12,13]];
+const LV={1:[0,30],2:[0,15,30,45],3:[0,5,10,15,20,25,30,35,40,45,50,55]};
+const LT={1:"Nivel 1: en punto (o'clock) y media (half past)",2:'Nivel 2: también y cuarto (quarter past) y menos cuarto (quarter to)',3:'Nivel 3: cada 5 minutos'};
+const $=id=>document.getElementById(id);
+const words=(h,m)=>{const hn=NUM[h%12];if(!m)return hn+" o'clock";if(m<=30)return MW[m]+' past '+hn;return MW[60-m]+' to '+NUM[(h+1)%12]};
+const part=h=>h<12?'in the morning':h<18?'in the afternoon':h<21?'in the evening':'at night';
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let st={mode:'read',lvl:1,pts:0,streak:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('ttt')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('ttt',JSON.stringify(st))}catch(e){}};
+let q=null,sh=12,sm=0,done=false;
+
+/* reloj de agujas */
+const svg=$('ana');let s='<circle cx="100" cy="100" r="95" fill="#e8473b"/><circle cx="100" cy="100" r="84" fill="#fffdf5"/>';
+for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?78:73;s+=`<line x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+81*Math.sin(a)}" y2="${100-81*Math.cos(a)}" stroke="#12224a" stroke-width="${i%5?1:2.5}"/>`}
+for(let n=1;n<=12;n++){const a=n*30*Math.PI/180;s+=`<text x="${100+60*Math.sin(a)}" y="${100-60*Math.cos(a)+6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="17" font-weight="600" fill="#12224a">${n}</text>`}
+s+='<line id="hh" x1="100" y1="108" x2="100" y2="55" stroke="#12224a" stroke-width="7" stroke-linecap="round"/><line id="mh" x1="100" y1="112" x2="100" y2="28" stroke="#2453c7" stroke-width="4.5" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#e8473b"/>';
+svg.innerHTML=s;
+const draw=(h,m)=>{$('hh').setAttribute('transform',`rotate(${(h%12+m/60)*30} 100 100)`);$('mh').setAttribute('transform',`rotate(${m*6} 100 100)`);
+ $('digT').textContent=(h%12||12)+':'+String(m).padStart(2,'0');$('digP').textContent=h<12?'a.m. (mañana)':'p.m. (tarde/noche)';};
+
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const full=()=>`${q.a[0]} at ${words(q.h,q.m)} ${part(q.h)}.`;
+const score=()=>{$('pts').textContent='Puntos: '+st.pts;$('streak').textContent='Racha: '+st.streak;save()};
+
+function newQ(){
+ const a=pick(ACT),mins=LV[st.lvl];let h=a[2]+Math.floor(Math.random()*(a[3]-a[2]+1)),m=pick(mins);
+ if(h===a[3]&&a[3]>a[2]&&m>30)m=0;
+ q={a,h,m};done=false;$('fb').textContent='';$('fb').className='fb';$('lvlTxt').textContent=LT[st.lvl];
+ if(st.mode==='read'){
+  $('sent').innerHTML=`${a[0]} at <span class="blank">…</span>`;$('es').textContent=a[1]+' a las…  ¿Qué hora es?';
+  draw(h,m);const showAna=Math.random()<.6;$('anaBox').classList.toggle('hid',!showAna);$('digBox').classList.toggle('hid',showAna);
+  const right=words(h,m),c=new Set([right]),cand=[];
+  for(const x of mins)cand.push(words(h,x));for(const x of LV[st.lvl<3?2:3])cand.push(words(h,x));
+  cand.push(words(h+1,m),words(h+11,m),words(h,(60-m)%60),words(h+1,(60-m)%60));
+  for(const w of shuf(cand)){if(c.size>=4)break;c.add(w)}
+  $('opts').innerHTML=shuf([...c]).map(w=>`<button class="opt" data-w="${w}">${w}</button>`).join('');
+ }else{
+  $('sent').textContent=full();$('es').textContent=a[1]+' a esta hora. Pon el reloj en esa hora.';
+  sh=12;sm=0;draw(sh,sm);$('anaBox').classList.remove('hid');$('digBox').classList.add('hid');
+ }
+ $('opts').hidden=st.mode!=='read';$('ctl').hidden=st.mode!=='set';$('check').hidden=st.mode!=='set';
+}
+function win(){st.pts+=st.streak>=4?2:1;st.streak++;score();$('fb').className='fb good';$('fb').textContent=pick(['Great job!','Well done!','Excellent!','Super!'])+(st.streak>=5?` ¡${st.streak} seguidas!`:'')}
+function lose(msg){st.streak=0;score();$('fb').className='fb wrong';$('fb').textContent=msg}
+
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||done)return;
+ const right=words(q.h,q.m);
+ if(b.dataset.w===right){done=true;b.classList.add('ok');$('sent').innerHTML=`${q.a[0]} at <span class="blank" style="border:0">${right}</span> ${part(q.h)}.`;
+  $('anaBox').classList.remove('hid');$('digBox').classList.remove('hid');win();say(full())}
+ else{b.classList.add('bad');b.disabled=true;lose('Casi… ¡prueba otra vez!')}});
+
+const stepM=()=>st.lvl===1?30:st.lvl===2?15:5;
+const mv=(dh,dm)=>{if(done)return;let t=(sh*60+sm+dh*60+dm+1440)%1440;sh=Math.floor(t/60);sm=t%60;draw(sh,sm)};
+$('hp').onclick=()=>mv(1,0);$('hm').onclick=()=>mv(-1,0);$('mp').onclick=()=>mv(0,stepM());$('mm').onclick=()=>mv(0,-stepM());
+$('check').onclick=()=>{if(done)return;
+ if(sh%12===q.h%12&&sm===q.m){done=true;draw(q.h,q.m);$('digBox').classList.remove('hid');win();say(full())}
+ else{const hOk=sh%12===q.h%12||(q.m>30&&sh%12===(q.h+1)%12);
+  lose(sm!==q.m?'Mira la aguja larga (los minutos).':(hOk?'¡Cuidado! Con "to", la aguja corta va casi en la hora siguiente.':'Mira la aguja corta (la hora).'))}};
+
+$('next').onclick=newQ;
+$('reset').onclick=()=>{st.pts=0;st.streak=0;score();newQ();$('fb').className='fb';$('fb').textContent='Puntos a cero. ¡A empezar!'};
+$('say').onclick=()=>{if(st.mode==='read'&&!done){say(q.a[0]+' at…');return}say(full())};
+const setSeg=(id,attr,val)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]==val));
+$('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;setSeg('modes','m',st.mode);save();newQ()};
+$('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.lvl=+b.dataset.l;setSeg('levels','l',st.lvl);save();newQ()};
+setSeg('modes','m',st.mode);setSeg('levels','l',st.lvl);score();newQ();
+}
+</script>
+</body>
+</html>
