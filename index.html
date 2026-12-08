@@ -63,12 +63,14 @@ h1 span{color:var(--red)}
 .dig b{display:block;font:700 clamp(40px,9vw,64px)/1 "Courier New",monospace;color:#ffd84d;letter-spacing:2px;white-space:nowrap}
 .dig small{color:#ffd84d;opacity:.8;font-size:15px}
 .hid{position:relative}
-.hid::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 80px Fredoka;color:var(--blue);background:light-dark(#eef4ffee,#18284aee);border-radius:22px}
+.hid>*{visibility:hidden}
+.hid::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font:700 clamp(60px,12vh,110px) Fredoka;color:var(--blue);background:light-dark(#eef4ff,#22365f);border-radius:22px}
 .ana.hid::after{border-radius:50%}
 @media(max-width:600px){.clocks{grid-template-columns:1fr}.ana{max-width:250px}}
 </style>
 <main class="card">
 <section class="sheet">
+<div class="L">
   <p class="lvl" id="lvlTxt"></p>
   <p class="sent" id="sent"></p>
   <p class="es" id="es"></p>
@@ -79,6 +81,7 @@ h1 span{color:var(--red)}
     <div class="dig" id="digBox"><b id="digT">7:00</b><small id="digP">a.m.</small></div>
   </div>
 
+</div><div class="R">
 <style>
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .opt{background:light-dark(#eef4ff,#22365f);color:var(--ink);font-size:20px;font-weight:500;padding:12px;border:3px solid transparent;min-height:64px;transition:transform .15s}
@@ -97,6 +100,30 @@ h1 span{color:var(--red)}
 .ear{background:var(--yel);color:#3a2a00;font-weight:600;padding:0 18px}
 .help{color:var(--soft);font-size:14px;margin:18px 0 0}
 [hidden]{display:none!important}
+button:focus{outline:4px solid var(--red);outline-offset:3px}
+/* Pantallas anchas y bajas (TV): todo en una pantalla, en dos columnas */
+@media (min-aspect-ratio:4/3) and (max-height:900px) and (min-width:800px){
+ body{display:flex;flex-direction:column;height:100vh;overflow:hidden;font-size:2.4vh}
+ .top{max-width:none;width:100%;padding:1.6vh 3vw .4vh}
+ h1{font-size:5.2vh}
+ .pill{padding:.6vh 1.6vh}
+ .bar{max-width:none;width:100%;padding:.6vh 3vw}
+ .seg button{min-height:5.6vh;padding:0 2vh}
+ .card{flex:1;min-height:0;display:flex;max-width:none;width:100%;margin:1.2vh 0 2.4vh;padding:0 3vw}
+ .sheet{flex:1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:3vw;align-items:center;padding:2.4vh 2.6vw;box-shadow:0 1vh 0 var(--line)}
+ .lvl{font-size:2vh;margin-bottom:1vh}
+ .sent{font-size:5.4vh}
+ .es{font-size:2.4vh}
+ .clocks{grid-template-columns:auto minmax(0,1fr);gap:3vh;margin:2.5vh 0 0}
+ .ana{width:46vh;max-width:none}
+ .dig{padding:3vh 1.5vh}
+ .dig b{font-size:9vh}.dig small{font-size:2.2vh}
+ .opt{font-size:3.8vh;min-height:12vh;border-radius:2.4vh}
+ .ctl p{font-size:2.6vh}.ctl button{width:10vh;min-height:8vh;font-size:4vh}
+ .fb{font-size:3.4vh;min-height:4.5vh;margin:2vh 0 1vh}
+ .go,.ear{min-height:7.5vh;font-size:3vh;padding:0 3vh}
+ .help{font-size:2.1vh;margin-top:2.5vh}
+}
 </style>
   <div class="opts" id="opts"></div>
   <div class="ctl" id="ctl" hidden>
@@ -110,6 +137,7 @@ h1 span{color:var(--red)}
     <button class="ear" id="say">Escuchar en inglés</button>
   </div>
   <p class="help">Recuerda: <b>past</b> = y (minutos después de la hora) · <b>to</b> = menos (minutos que faltan) · <b>quarter</b> = cuarto · <b>half</b> = media · <b>o'clock</b> = en punto</p>
+</div>
 </section>
 </main>
 
@@ -185,12 +213,24 @@ $('check').onclick=()=>{if(done)return;
   lose(sm!==q.m?'Mira la aguja larga (los minutos).':(hOk?'¡Cuidado! Con "to", la aguja corta va casi en la hora siguiente.':'Mira la aguja corta (la hora).'))}};
 
 $('next').onclick=newQ;
+/* mando de la tele: flechas para moverse entre botones, OK para pulsar */
+let kb=false;
+document.addEventListener('keydown',e=>{const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d)return;kb=true;
+ const bs=[...document.querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled),cur=document.activeElement;
+ e.preventDefault();if(!bs.includes(cur)){(document.querySelector('.opt:not([disabled])')||bs[0]).focus();return}
+ const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null,bd=1e9;
+ for(const b of bs){if(b===cur)continue;const o=b.getBoundingClientRect(),dx=o.left+o.width/2-cx,dy=o.top+o.height/2-cy,al=dx*d[0]+dy*d[1];
+  if(al<=4)continue;const sc=al+Math.abs(dx*d[1]-dy*d[0])*2;if(sc<bd){bd=sc;best=b}}
+ if(best)best.focus()});
+const kf=()=>{if(!kb)return;const t=done?$('next'):(st.mode==='read'?document.querySelector('.opt:not([disabled])'):$('hp'));t&&t.focus()};
+new MutationObserver(kf).observe($('fb'),{childList:true,characterData:true,subtree:true});
 $('reset').onclick=()=>{st.pts=0;st.streak=0;score();newQ();$('fb').className='fb';$('fb').textContent='Puntos a cero. ¡A empezar!'};
 $('say').onclick=()=>{if(st.mode==='read'&&!done){say(q.a[0]+' at…');return}say(full())};
 const setSeg=(id,attr,val)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]==val));
 $('modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=b.dataset.m;setSeg('modes','m',st.mode);save();newQ()};
 $('levels').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.lvl=+b.dataset.l;setSeg('levels','l',st.lvl);save();newQ()};
 setSeg('modes','m',st.mode);setSeg('levels','l',st.lvl);score();newQ();
+const _n=newQ;$('next').onclick=()=>{_n();kf()};
 }
 </script>
 </body>
