@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Aprende en casa</title>
-<meta name="claude:search" content="Juego de repaso para niños de 1º a 6º de Primaria con Matemáticas, Lengua, Inglés, Valencià, Ciencias Naturales y Ciencias Sociales. Se elige curso, asignatura y tema, y se responden preguntas de cuatro opciones con puntos, racha, voz y relojes de agujas y digitales. Colores alegres de cuaderno escolar, también para la tele con el mando.">
+<meta name="claude:search" content="Juego de repaso desde 1º de Primaria hasta 2º de Bachillerato: Matemáticas, Lengua, Inglés, Valencià, Ciencias, Física y Química, Geografía e Historia, Historia de España y Filosofía. Se elige curso, asignatura y tema, y se responden preguntas de cuatro opciones con puntos, racha, voz y relojes de agujas y digitales. Colores alegres de cuaderno escolar, también para la tele con el mando.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +36,7 @@ h1 span{color:var(--red)}
 .seg button{background:none;padding:0 16px;font-weight:600;border-radius:13px;min-height:46px;font-size:19px}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 .lab{font-weight:600;color:var(--soft);margin:14px 0 8px}
+.cgs{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.cg{display:flex;align-items:center;gap:8px}.cg>span{font-weight:600;font-size:15px;color:var(--soft)}
 </style>
 <header class="top">
   <h1>Aprende <span>en casa</span></h1>
@@ -43,7 +44,7 @@ h1 span{color:var(--red)}
 </header>
 
 <style>
-.subs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .sub{background:var(--card);border:2px solid var(--line);border-top:12px solid var(--c);border-radius:22px;padding:16px 16px 14px;text-align:left;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
 .sub:hover{transform:translateY(-3px)}
 .sub b{font-size:23px;line-height:1.1}
@@ -53,8 +54,8 @@ h1 span{color:var(--red)}
 @media(max-width:420px){.subs{grid-template-columns:1fr}.sub{min-height:96px}}
 </style>
 <main class="wrap" id="vHome">
-  <p class="lab">Curso de Primaria</p>
-  <div class="seg" id="courses"></div>
+  <p class="lab">Curso</p>
+  <div class="cgs" id="courses"></div>
   <p class="lab">Asignatura</p>
   <div class="subs" id="subs"></div>
 </main>
@@ -145,7 +146,7 @@ h1 span{color:var(--red)}
  h1{font-size:5.2vh}.pill{padding:.6vh 1.6vh;min-height:5vh}
  .wrap{max-width:none;width:100%;padding:.6vh 3vw 2.4vh;flex:1;min-height:0;overflow:auto}
  .lab{margin:1.6vh 0 1vh}.seg button{min-height:6.4vh;font-size:3vh;padding:0 2.4vh}
- .subs{gap:2vh}.sub{min-height:20vh;padding:2vh}.sub b{font-size:3.6vh}.sub small{font-size:2.2vh}
+ .subs{gap:1.6vh}.sub{min-height:15vh;padding:1.6vh 2vh}.cg>span{font-size:2.2vh}.sub b{font-size:3.6vh}.sub small{font-size:2.2vh}
  .head{margin:.5vh 0 1.4vh}.back{min-height:6vh}.head h2{font-size:4.4vh}
  .tops{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vh}.tp{font-size:2.8vh;min-height:9vh}
  #vQuiz{display:flex;flex-direction:column}#vQuiz[hidden]{display:none!important}
@@ -161,6 +162,7 @@ h1 span{color:var(--red)}
 </style>
 
 <script src="preguntas.js"></script>
+<script src="preguntas-eso.js"></script>
 <script>
 {
 const {S}=APP,$=id=>document.getElementById(id);
@@ -183,23 +185,24 @@ function draw(h,m,o){$('hh').setAttribute('transform',`rotate(${(h%12+m/60)*30} 
  else{$('digT').textContent=(h%12||12)+':'+mm;$('digP').textContent=o.lang==='en'?(h<12?'a.m. (mañana)':'p.m. (tarde/noche)'):(h<12?'de la mañana':h<21?'de la tarde':'de la noche')}}
 
 const say=(t,l)=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const CL=c=>c<=6?`${c}º de Primaria`:c<=10?`${c-6}º de ESO`:`${c-10}º de Bachillerato`;
 const topicsFor=s=>s.t.filter(t=>t.a<=st.course&&st.course<=t.b);
 function show(v){for(const id of['vHome','vTopics','vQuiz'])$(id).hidden=id!==v;kf()}
 function kf(){if(!kb)return;setTimeout(()=>{const v=['vHome','vTopics','vQuiz'].find(id=>!$(id).hidden);let t;
  if(v==='vQuiz')t=done?$('next'):(q&&q.set?$('hp'):document.querySelector('.opt:not([disabled])'));else t=document.querySelector('#'+v+' .sub,#'+v+' .tp');t&&t.focus()},30)}
 
 function home(){
- $('courses').innerHTML=[1,2,3,4,5,6].map(c=>`<button data-c="${c}" aria-pressed="${c===st.course}">${c}º</button>`).join('');
- $('subs').innerHTML=S.map(s=>{const k=s.id+st.course,x=st.stats[k]||{ok:0,tot:0},p=x.tot?Math.round(x.ok/x.tot*100):0;
-  return`<button class="sub" data-s="${s.id}" style="--c:${s.col}"><b>${esc(s.n)}</b><span><small>${topicsFor(s).length} temas · ${x.tot?p+' % de aciertos ('+x.tot+')':'sin empezar'}</small><span class="bar"><i style="width:${p}%"></i></span></span></button>`}).join('');
+ $('courses').innerHTML=[['Primaria',1,6],['ESO',7,10],['Bachillerato',11,12]].map(([n,a,b])=>`<div class="cg"><span>${n}</span><div class="seg">${Array.from({length:b-a+1},(_,i)=>a+i).map(c=>`<button data-c="${c}" aria-pressed="${c===st.course}">${c-a+1}º</button>`).join('')}</div></div>`).join('');
+ $('subs').innerHTML=S.filter(s=>topicsFor(s).length).map(s=>{const k=s.id+st.course,x=st.stats[k]||{ok:0,tot:0},p=x.tot?Math.round(x.ok/x.tot*100):0;
+  return`<button class="sub" data-s="${s.id}" style="--c:${s.col}"><b>${esc(s.n)}</b><span><small>${topicsFor(s).length} ${topicsFor(s).length===1?'tema':'temas'} · ${x.tot?p+' % de aciertos ('+x.tot+')':'sin empezar'}</small><span class="bar"><i style="width:${p}%"></i></span></span></button>`}).join('');
  show('vHome')}
-function topics(){document.body.style.setProperty('--sc',subj.col);$('tTitle').textContent=subj.n;$('tSub').textContent=st.course+'º de Primaria';
+function topics(){document.body.style.setProperty('--sc',subj.col);$('tTitle').textContent=subj.n;$('tSub').textContent=CL(st.course);
  $('tops').innerHTML=`<button class="tp mix" data-t="-1">Todo mezclado</button>`+topicsFor(subj).map((t,i)=>`<button class="tp" data-t="${i}">${esc(t.n)}</button>`).join('');show('vTopics')}
 function next(){const T=topicsFor(subj),t=topic||T[Math.floor(Math.random()*T.length)];let n=0;
  do{q=t.g(st.course);n++}while(recent.includes(q.q+q.a)&&n<12);recent.push(q.q+q.a);if(recent.length>12)recent.shift();
  q.tn=t.n;done=false;tries=0;render()}
 function render(){
- $('crumb').textContent=`${subj.n} · ${q.tn} · ${st.course}º`;$('qt').textContent=q.q;$('qt').className='qt'+(q.big?' big':'');
+ $('crumb').textContent=`${subj.n} · ${q.tn} · ${CL(st.course)}`;$('qt').textContent=q.q;$('qt').className='qt'+(q.big?' big':'');
  $('qsub').textContent=q.sub||'';$('fb').textContent='';$('fb').className='fb';$('exp').textContent='';
  const ck=q.clock||q.set;$('clocks').hidden=!ck;
  if(q.clock){draw(q.clock.h,q.clock.m,q.clock);$('anaBox').classList.toggle('hid',q.clock.hide==='ana');$('digBox').classList.toggle('hid',q.clock.hide==='dig')}

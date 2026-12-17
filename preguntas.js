@@ -37,7 +37,7 @@ function esSet(c){const mins=MINS[lvl(c)],h=R(7,18),m=pick(mins);return{q:`Pon e
 const MAXN=[0,99,999,9999,99999,999999,9999999];
 const PL=['unidades','decenas','centenas','unidades de millar','decenas de millar','centenas de millar','unidades de millón'];
 function m_valor(c){const d=Math.min(c+1,7),n=R(10**(d-1),10**d-1),p=R(0,d-1),dig=Math.floor(n/10**p)%10;
- return mc(`En el número ${fmt(n)}, ¿qué cifra ocupa las ${PL[p]}?`,dig,[...String(n)].map(Number).concat([R(0,9),R(0,9),R(0,9)]),{big:true})}
+ return mc(`En el número ${fmt(n)}, ¿qué cifra ocupa las ${PL[p]}?`,dig,[...String(n)].map(Number).concat([0,1,2,3,4,5,6,7,8,9]),{big:true})}
 function m_sigue(c){const n=R(1,MAXN[Math.min(c,3)]-1),up=Math.random()<.5;const a=up?n+1:n-1;
  return mc(`¿Qué número va justo ${up?'después':'antes'} del ${fmt(n)}?`,a,[up?n-1:n+1,a+10,a-10,a+2,a+1,a-1],{big:true})}
 function m_compara(c){const M=MAXN[Math.min(c+1,6)];let a=R(1,M),b=R(1,M);if(Math.random()<.2)b=a;
@@ -261,10 +261,10 @@ function e_num(c){const M=c===1?20:c===2?50:c<=4?100:999;const n=R(0,M);const w=
  if(Math.random()<.5)return mc(`¿Qué número es «${enN(n)}»?`,n,w,{big:true,say:{pre:enN(n),post:enN(n),lang:'en-GB'}});
  return mc(`¿Cómo se escribe ${n} en inglés?`,enN(n),w.map(enN),{big:true,say:{post:enN(n),lang:'en-GB'}})}
 const IRR='go|went|gone;eat|ate|eaten;see|saw|seen;have|had|had;do|did|done;make|made|made;come|came|come;take|took|taken;buy|bought|bought;drink|drank|drunk;swim|swam|swum;write|wrote|written;run|ran|run;sleep|slept|slept;give|gave|given;find|found|found;think|thought|thought;sing|sang|sung;fly|flew|flown;break|broke|broken;speak|spoke|spoken;begin|began|begun;know|knew|known;say|said|said;win|won|won;wear|wore|worn;ride|rode|ridden;catch|caught|caught;teach|taught|taught;get|got|got';
-function e_irr(c){const P=pairs(IRR),p=pick(P);const part=c===6&&Math.random()<.4;
+function e_irr(c){const P=pairs(IRR),p=pick(P);const part=c>=6&&Math.random()<.4;
  const w=[p[0]+'ed',p[0],part?p[1]:p[2],pick(P)[part?2:1],p[0]+'s'];return mc(`¿Cuál es el ${part?'participio (past participle)':'pasado (past simple)'} de «${p[0]}»?`,part?p[2]:p[1],w,{say:{post:p.join(', '),lang:'en-GB'},exp:p.join(' – ')})}
 const CMP='big|bigger|biggest;tall|taller|tallest;small|smaller|smallest;fast|faster|fastest;happy|happier|happiest;good|better|best;bad|worse|worst;beautiful|more beautiful|most beautiful;interesting|more interesting|most interesting;hot|hotter|hottest;funny|funnier|funniest;old|older|oldest;long|longer|longest;expensive|more expensive|most expensive;easy|easier|easiest';
-function e_cmp(c){const p=pick(pairs(CMP)),sup=c===6&&Math.random()<.5;const a=sup?'the '+p[2]:p[1];
+function e_cmp(c){const p=pick(pairs(CMP)),sup=c>=6&&Math.random()<.5;const a=sup?'the '+p[2]:p[1];
  return mc(`${sup?'Superlativo':'Comparativo'} de «${p[0]}»:`,a,[p[0]+'er','more '+p[0],sup?p[1]:'the '+p[2],p[0]+(sup?'est':'r'),'most '+p[0]],{say:{post:`${p[0]}, ${p[1]}, the ${p[2]}`,lang:'en-GB'}})}
 const E3=bank(`I ___ a dog.|have got|has got|am|is
 She ___ two brothers.|has got|have got|is|are
@@ -551,11 +551,11 @@ const PROV='Alicante|Alicante;Castellón|Castellón de la Plana;Valencia|Valenci
 const T=(n,a,b,g)=>({n,a,b,g});
 const S=[
  {id:'mat',n:'Matemáticas',col:'#e8473b',t:[T('Números y cifras',1,6,m_valor),T('Anterior y siguiente',1,2,m_sigue),T('Mayor, menor o igual',1,3,m_compara),T('Sumas',1,6,m_suma),T('Restas',1,6,m_resta),T('Tablas de multiplicar',2,6,m_tablas),T('Doble, triple y mitad',2,3,m_doble),T('Multiplicaciones',3,6,m_mult),T('Divisiones',3,6,m_div),T('Fracciones',3,6,m_frac),T('Decimales',4,6,m_dec),T('Redondeo',4,5,m_redondeo),T('Números romanos',4,6,m_rom),T('Porcentajes',5,6,m_porc),T('Potencias y raíces',5,6,m_pot),T('Múltiplos y divisores',5,6,m_multdiv),T('Operaciones combinadas',5,6,m_comb),T('Números negativos',6,6,m_neg),T('Dinero',1,3,m_dinero),T('Medidas',2,6,m_medida),T('Geometría',1,6,m_geo),T('Ángulos y figuras',4,6,ANG),T('Problemas',1,6,m_prob),T('Leer la hora',1,4,esClock),T('Poner la hora',1,4,esSet)]},
- {id:'len',n:'Lengua',col:'#2453c7',t:[T('Sílabas',1,3,l_silabas),T('Ortografía',1,6,l_orto),T('Sinónimos y antónimos',2,6,l_sinant),T('Clases de palabras',1,6,l_cat),T('Agudas, llanas y esdrújulas',3,6,l_tonica),T('Tiempos verbales',3,6,l_verbo),T('Gramática básica',1,2,L12),T('Palabras y textos',3,4,L34),T('Oraciones y figuras literarias',5,6,L56)]},
- {id:'ing',n:'Inglés',col:'#1f9d55',t:[T('Vocabulary',1,6,c=>vocab(EV,c,'inglés','English','en-GB')),T('Numbers',1,6,e_num),T('Days and months',2,6,c=>enSeq(c>=3&&Math.random()<.5?ENMON:ENDAYS,c>=3&&Math.random()<.5?'month':'day')(c)),T('What time is it?',2,6,enClock),T('Set the clock',2,6,enSet),T('Grammar',3,6,c=>[0,0,0,E3,E4,E5,E6][c===3?3:c===4?pick([3,4]):c===5?pick([4,5]):pick([5,6])]()),T('Irregular verbs',5,6,e_irr),T('Comparatives',5,6,e_cmp)]},
- {id:'val',n:'Valencià',col:'#f2a516',t:[T('Vocabulari',1,6,v_vocab),T('Els números',1,6,v_num),T('Dies i mesos',2,6,c=>(c>=3&&Math.random()<.5?seq(VMESOS,'mes','mes','ca-ES'):seq(VDIES,'dia','día','ca-ES'))(c)),T('Els articles',3,6,v_art)]},
+ {id:'len',n:'Lengua',col:'#2453c7',t:[T('Sílabas',1,3,l_silabas),T('Ortografía',1,8,l_orto),T('Sinónimos y antónimos',2,7,l_sinant),T('Clases de palabras',1,8,l_cat),T('Agudas, llanas y esdrújulas',3,8,l_tonica),T('Tiempos verbales',3,8,l_verbo),T('Gramática básica',1,2,L12),T('Palabras y textos',3,4,L34),T('Oraciones y figuras literarias',5,6,L56)]},
+ {id:'ing',n:'Inglés',col:'#1f9d55',t:[T('Vocabulary',1,8,c=>vocab(EV,c,'inglés','English','en-GB')),T('Numbers',1,6,e_num),T('Days and months',2,6,c=>enSeq(c>=3&&Math.random()<.5?ENMON:ENDAYS,c>=3&&Math.random()<.5?'month':'day')(c)),T('What time is it?',2,6,enClock),T('Set the clock',2,6,enSet),T('Grammar',3,6,c=>[0,0,0,E3,E4,E5,E6][c===3?3:c===4?pick([3,4]):c===5?pick([4,5]):pick([5,6])]()),T('Irregular verbs',5,10,e_irr),T('Comparatives',5,8,e_cmp)]},
+ {id:'val',n:'Valencià',col:'#f2a516',t:[T('Vocabulari',1,10,v_vocab),T('Els números',1,4,v_num),T('Dies i mesos',2,6,c=>(c>=3&&Math.random()<.5?seq(VMESOS,'mes','mes','ca-ES'):seq(VDIES,'dia','día','ca-ES'))(c)),T('Els articles',3,8,v_art)]},
  {id:'nat',n:'Ciencias Naturales',col:'#0e9c8f',t:[T('Preguntas del curso',1,6,c=>bank(NAT[c])()),T('Grupos de animales',2,6,n_anim),T('Los planetas',3,6,n_plan)]},
  {id:'soc',n:'Ciencias Sociales',col:'#8a4fd6',t:[T('Preguntas del curso',1,6,c=>bank(SOC[c])()),T('Provincias y capitales',3,4,capQ(PROV,'Capital de provincia')),T('Comunidades autónomas',5,6,capQ(CCAA,'Capital de la comunidad autónoma')),T('Capitales de Europa',6,6,capQ(EUR,'Capital del país'))]}];
-return {S,R,pick,shuf,enT,esT};
+return {S,R,pick,shuf,enT,esT,mc,bank,pairs,fmt,rd,gcd,lcm,lines};
 })();
 if(typeof module!=='undefined')module.exports=APP;
